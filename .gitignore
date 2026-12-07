@@ -100,3 +100,6 @@ work/
 raw/
 release-tmp*/
 dist-electron/
+
+# logo for README
+!logo.png

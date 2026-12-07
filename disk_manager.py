@@ -507,7 +507,7 @@ def cleanup_targets():
              safety="Do not delete by hand",
              advice="Google Drive for desktop keeps a local copy of your Google Drive files here, and it can "
                     "grow to many GB. Don't delete it manually. In Google Drive's Settings > Preferences > "
-                    "gear icon, change 'Local cached files directory' to a drive with free space (e.g. H:), "
+                    "gear icon, change 'Local cached files directory' to another drive with free space, "
                     "and use 'Stream files' instead of 'Mirror files'."),
         dict(name="WSL / Linux virtual disks", paths=wsl_disks, action="open", safety="Your choice",
              advice="Each Linux (WSL) distribution lives in a virtual disk (ext4.vhdx) that grows but never "
@@ -526,7 +526,7 @@ def cleanup_targets():
         dict(name="Videos, Pictures, Documents, Desktop",
              paths=[j(home, "Videos"), j(home, "Pictures"), j(home, "Documents"), j(home, "Desktop")],
              action="open", safety="Review",
-             advice="Your personal files. Move large ones to a drive with more free space (H: or F:)."),
+             advice="Your personal files. Move large ones to another drive with more free space."),
         dict(name="Windows Installer cache", paths=[j(windir, "Installer")], action=None, safety="Do not delete",
              advice="Needed to repair and uninstall programs. Never delete files here by hand."),
         dict(name="Windows component store (WinSxS)", paths=[j(windir, "WinSxS")], action="cleanmgr",
@@ -1627,7 +1627,18 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)   # crisp text on high-DPI screens
     except Exception:
         pass
+    try:   # own taskbar icon instead of the generic Python one
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GolpoMotion.DiskSpaceManager")
+    except Exception:
+        pass
     root = tk.Tk()
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    icon = os.path.join(base, "disk_manager.ico")
+    if os.path.exists(icon):
+        try:
+            root.iconbitmap(default=icon)
+        except Exception:
+            pass
     App(root)
     root.mainloop()
 
